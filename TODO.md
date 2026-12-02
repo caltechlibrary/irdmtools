@@ -63,3 +63,8 @@ Someday, maybe
 --------------
 
 - [ ] figure out a faster way to backup stats in RDM other than `elasticdump` which takes a very long time (single three, single CPU)
+
+## GitHub
+
+- [ ] issue #76 Narrow the focus of rdm tooling for Go based tools to working with Postgres
+      RDM has a wonderful JSON API but it is (by necessity) rate limited. This makes balancing the performances characteristics for what is needed for internal processing as compared to public access a challenge. The RDM database schema and architecture is well constructed via the ORM Invenio employees. This means that with a little reverse engineering we can recreate the JSON input and puts right from the database itself by taking advantage of Postgres SELECT, VIEWS and FUNCTIONS. irdmtools for the Go elements should work directly with the database archicture except in record creation or updating. The Go based tooling can be simplify by removing support for the JSON API when not required for reading data.
