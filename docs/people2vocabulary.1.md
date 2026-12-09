@@ -1,4 +1,4 @@
-%people2vocabulary(1) irdmtools user manual | version 0.2.1 90bc5b46
+%people2vocabulary(1) irdmtools user manual | version 0.2.2 1b95530c
 % R. S. Doiel
 % 2026-12-09
 

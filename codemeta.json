@@ -102,10 +102,10 @@
     "MySQL >= 8",
     "SQLite >= 3.49"
   ],
-  "version": "0.2.1",
+  "version": "0.2.2",
   "developmentStatus": "active",
   "issueTracker": "https://github.com/caltechlibrary/irdmtools/issues",
-  "releaseNotes": "v0.2.1 is a bug-fix release; no program, option or exit code changes, and no breaking change.\n\n- **A citation keeps the `clgid` of a local group.** Records converted from RDM (`authors.ds`, `data.ds`) name a group by its id and have no name; `CrosswalkEPrint` dropped them, so `citations.ds` lost the group of every CaltechAUTHORS and CaltechDATA record. Theses (name only) and divisions are unchanged. feeds_v1.6 needs this for its groups stage.\n- **`eprint2rdm`: a thesis's publication date comes from its degree date.** For a `degree`-type eprint `publication_date` is taken from the eprint `date`, never from `datestamp`, and the date is written as the local date type `degree_date` with its precision kept (`2005-00-00` becomes `2005`), not as `pub_date` and `degree`. Other date types are unchanged. Collections already produced by `eprint2rdm` keep the old dates until re-run.\n- **`doi2rdm`: an unmapped CrossRef type is refused on purpose.** A journal issue (`journal-issue`) has no resource type mapping; the error is a data error (exit 65, as before) and now names the DOI and the `resource_types` option that would map the type.\n- **The ROR lookup times out.** `lookupROR` gave an unresponsive api.ror.org no limit; each request now stops after 10 seconds.\n- Build: `make check-release` (with `check-go-version` and `check-committed`) is ported from wsfn and runs first in `make release`; the minimum Go is 1.27.4 and Pandoc 3.14.\n- A reported \"ORCID missing from CaltechDATA citations\" did not reproduce; a test guards it.",
+  "releaseNotes": "v0.2.2 adds the thesis options to a citation; no program, option or exit code changes, and no breaking change.\n\n- **A thesis citation carries its option and minor option.** `Citation` has two new fields, `option_major` and `option_minor` (JSON, XML and YAML), filled by `CrosswalkEPrint` from the eprint `option_major` and `option_minor` items: each item's value, or its id when it has no value. Both are omitted when empty. Collections of citations (`citations.ds`) produced by `ep3ds2citations` before this release lack the fields until re-run. feeds_v1.6 needs this for thesis listings.",
   "copyrightYear": 2026,
   "copyrightHolder": "California Institute of Technology"
 }

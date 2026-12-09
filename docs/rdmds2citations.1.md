@@ -1,4 +1,4 @@
-%rdmds2citations(1) irdmtools user manual | version 0.2.1 90bc5b46
+%rdmds2citations(1) irdmtools user manual | version 0.2.2 1b95530c
 % R. S. Doiel and Tom Morrell
 % 2026-12-09
 
