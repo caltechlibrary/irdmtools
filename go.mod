@@ -1,6 +1,6 @@
 module github.com/caltechlibrary/irdmtools
 
-go 1.27.1
+go 1.27.4
 
 require (
 	github.com/caltechlibrary/crossrefapi v1.1.0
