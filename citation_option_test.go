@@ -65,3 +65,14 @@ func TestCrosswalkEPrintNoOptionsIsOmittedFromTheJSON(t *testing.T) {
 		t.Errorf("%s", b)
 	}
 }
+
+// thesis.ds holds each option as a plain string, {"items": ["chemeng"]}: the shape of the real records.
+func TestCrosswalkEPrintKeepsOptionsHeldAsPlainStrings(t *testing.T) {
+	c := crosswalkOptions(t, `"option_major": {"items": ["chemeng", "chemistry"]}, "option_minor": {"items": ["cs"]}`)
+	if got := strings.Join(c.OptionMajor, "|"); got != "chemeng|chemistry" {
+		t.Errorf("option_major %q", got)
+	}
+	if got := strings.Join(c.OptionMinor, "|"); got != "cs" {
+		t.Errorf("option_minor %q", got)
+	}
+}
