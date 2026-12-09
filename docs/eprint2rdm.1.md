@@ -1,6 +1,6 @@
-%eprint2rdm(1) irdmtools user manual | version 0.2.0 c655545a
+%eprint2rdm(1) irdmtools user manual | version 0.2.1 e737998e
 % R. S. Doiel and Tom Morrell
-% 2026-11-12
+% 2026-12-09
 
 # NAME
 
@@ -126,4 +126,24 @@ eprint2rdm -id-list eprintids.txt -harvest eprints.ds
 
 At this point you would be ready to improve the records in
 eprints.ds before migrating them into Invenio RDM.
+
+# SQL MODE
+
+With -sql the program runs a query file against the EPrints MySQL database
+(EPRINT_DB_HOST, EPRINT_DB_USER, EPRINT_DB_PASSWORD and REPO_ID in the
+environment; no REST settings are needed). Each row of the query is one
+RDM-shaped JSON object; the program writes one {key, object} line per row,
+the key being the row's eprintid. -id-list limits the run to the eprint ids
+in a file (one per line); the query reads them as @eprint_ids. With -harvest
+the objects are loaded into the dataset collection instead of printed, and
+the program checks that every one is in the collection afterwards.
+
+~~~
+eprint2rdm -sql eprints_thesis_to_rdm.sql -id-list ids.txt -harvest thesis.ds
+~~~
+
+Exit status: 0 success, 1 the query found no record, 2 usage, 65 a row that is
+not JSON or repeats an eprintid, 66 a missing query file, id list or collection,
+69 the database cannot be reached, 74 the load stopped part way, 78 a setting
+is missing or the query is rejected.
 

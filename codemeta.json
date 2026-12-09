@@ -61,8 +61,8 @@
     }
   ],
   "dateCreated": "2022-10-27",
-  "dateModified": "2026-11-12",
-  "datePublished": "2026-11-12",
+  "dateModified": "2026-12-09",
+  "datePublished": "2026-12-09",
   "description": "Tools for working with institutional repositories and data management systems. Current implementation targets Invenio-RDM.",
   "funder": "Caltech Library",
   "keywords": [
@@ -87,10 +87,10 @@
     "https://eprints.org"
   ],
   "softwareRequirements": [
-    "Go >= 1.27.1",
+    "Go >= 1.27.4",
     "PostgreSQL >= 16",
     "PostgREST >= 12",
-    "Pandoc >= 3.1",
+    "Pandoc >= 3.14",
     "MySQL >= 8",
     "SQLite >= 3.49"
   ],
@@ -98,14 +98,14 @@
     "GNU Make > 3.8",
     "PostgreSQL >= 16",
     "PostgREST >= 12",
-    "Pandoc >= 3.1",
+    "Pandoc >= 3.14",
     "MySQL >= 8",
     "SQLite >= 3.49"
   ],
-  "version": "0.2.0",
+  "version": "0.2.1",
   "developmentStatus": "active",
   "issueTracker": "https://github.com/caltechlibrary/irdmtools/issues",
-  "releaseNotes": "- **The people push, instance side (cold#122).** `scripts/people_rdm_*.py` is the program COLD ships to the CaltechAUTHORS host on every run and runs there as the instance's own user, to make the RDM names pick list match COLD's people (cold DR-0037 to DR-0041). **COLD is authoritative.** It is a full push and a push of one person (`--scope`). It writes each person by clpid: create, update, revive a soft-deleted entry, replace a legacy entry (the new entry is written first), and remove an entry COLD does not hold. The metadata records are never written, and a full push rebuilds the names index and nothing else.\n- A person's affiliations are exactly COLD's `ror` plus Caltech and JPL from the two boxes, each once; nothing is carried over from a legacy entry (cold DR-0040). ORCID, ISNI and ROR are validated with `idutils`, the library RDM validates with; a value that does not validate is not pushed and is reported as a `malformed_identifier` warning that the counts include (cold DR-0041). A ROR's check digits are not verified.\n- Safeguards: dry run is the default; an apply first writes a pre-image (every `name_metadata` row and the names rows of `pidstore_pid`) to a new file the report names; an apply is refused on an RDM major version other than 13; an empty, malformed or duplicated people list is refused (exit 65); there is no cap on removals; a failed write is recorded against its person and the rest still run.\n- The report fits the size-limited AWS SSM channel (`--compact`), and every item carries structured detail for COLD's page.\n- `scripts/pyproject.toml` declares `idutils>=1.5.1`; the programs and tests run through `uv run` from `scripts/`. 256 tests (Python 3.8, 3.12 and 3.13); the two mutation harnesses (`people_rdm_mutate.py`, `people_rdm_mutate_apply.py`) refuse to run unless the unmutated code passes, and no mutant survives.\n- Helper scripts for reading an instance: `people_rdm_export_names_ssh.bash` and `_ssm.bash` (read-only exports), `people_rdm_diag_entry_ssm.bash`, `people_rdm_check_identifiers_ssm.bash` (counts only), `people_rdm_apply_probe_ssm.bash`, `people_rdm_compare.py`.\n- **No Go program, manual page or option changed in this release.** Install it with COLD v0.2.0: COLD reads these files from `../irdmtools/scripts` and records their hash on every run, so the two are released and installed together.",
+  "releaseNotes": "- **A citation keeps the `clgid` of a local group.** Records converted from RDM (`authors.ds`, `data.ds`) name a group by its id and have no name; `CrosswalkEPrint` dropped them, so `citations.ds` lost the group of every CaltechAUTHORS and CaltechDATA record. Theses (name only) and divisions are unchanged. This is the fix feeds_v1.6 needs for its groups stage.\n- **`eprint2rdm`: a thesis's publication date comes from its degree date.** For a `degree`-type eprint `publication_date` is taken from the eprint `date`, never from `datestamp`, and the date is written as the local date type `degree_date` with its precision kept (`2005-00-00` becomes `2005`), not as `pub_date` and `degree`. Other date types are unchanged. Collections already produced by `eprint2rdm` keep the old dates until re-run.\n- **`doi2rdm`: an unmapped CrossRef type is refused on purpose.** A journal issue (`journal-issue`) has no resource type mapping; the error is now a data error (exit 65) naming the DOI and the `resource_types` option that would map it.\n- **The ROR lookup times out.** `lookupROR` gave an unresponsive api.ror.org no limit; each request now stops after 10 seconds.\n- Tests added for each; the reported \"ORCID missing from CaltechDATA citations\" did not reproduce and has a guard test.",
   "copyrightYear": 2026,
   "copyrightHolder": "California Institute of Technology"
 }

@@ -1,6 +1,6 @@
-%rdmutil-get_latest_version(1) irdmtools user manual | version 0.2.0 c655545a
+%rdmutil-get_latest_version(1) irdmtools user manual | version 0.2.1 e737998e
 % R. S. Doiel and Tom Morrell
-% 2026-11-12
+% 2026-12-09
 
 # NAME
 
