@@ -12,7 +12,7 @@ const (
     ReleaseDate = "2026-12-09"
 
     // ReleaseHash, the Git hash when version.go was generated
-    ReleaseHash = "1b95530c"
+    ReleaseHash = "d8072be7"
     LicenseText = `
 Copyright (c) 2026, Caltech
 All rights not granted herein are expressly reserved by Caltech.
