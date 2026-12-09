@@ -215,6 +215,18 @@ func normalizeEPrintDate(s string) string {
 	return s
 }
 
+// degreeDate turns an EPrints date such as "2005", "2005-06" or "2005-06-00"
+// into the EDTF value of a degree date, keeping the precision EPrints holds:
+// zero months and days are dropped, not turned into the first of the month.
+func degreeDate(s string) string {
+	if len(s) > 10 {
+		s = s[0:10]
+	}
+	s = strings.TrimSuffix(s, "-00")
+	s = strings.TrimSuffix(s, "-00")
+	return s
+}
+
 func listMapHasID(l []map[string]string, target string) bool {
 	for _, item := range l {
 		if id, ok := item["id"]; ok && id == target {
@@ -938,12 +950,24 @@ func metadataFromEPrint(eprint *eprinttools.EPrint, rec *simplified.Record, cont
 	// the value in eprint.date treated as the publication date if it is
 	// publicated.
 	// See https://github.com/caltechlibrary/caltechauthors/issues/75
+	//
+	// A thesis eprint has date_type "degree": its main date is the degree
+	// date (mostly year-only), which is also the date the library treats as
+	// the thesis's date (citation.go). The publication date comes from it,
+	// never from the datestamp, and the degree date is written under the
+	// local date type id degree_date with its precision kept (caltechthesis
+	// rulings 12 and 15).
+	isDegree := eprint.DateType == "degree" && eprint.Date != ""
+	if isDegree {
+		rec.Metadata.PublicationDate = degreeDate(eprint.Date)
+		rec.Metadata.Dates = append(rec.Metadata.Dates, dateTypeFromTimestamp("degree_date", degreeDate(eprint.Date), "EPrint's degree date"))
+	}
 	if (eprint.DateType == "published" || eprint.DateType == "") && (eprint.Date != "") {
 		rec.Metadata.Dates = append(rec.Metadata.Dates, dateTypeFromTimestamp("pub_date", eprint.Date, "EPrint's Publication Date"))
 		rec.Metadata.PublicationDate = normalizeEPrintDate(eprint.Date)
 	}
 	// Handle case of overloaded date time from EPrints
-	if (eprint.DateType != "") && (eprint.Date != "") {
+	if (eprint.DateType != "") && (eprint.Date != "") && !isDegree {
 		rec.Metadata.Dates = append(rec.Metadata.Dates, dateTypeFromTimestamp(eprint.DateType, eprint.Date, "Created from EPrint's date_type and date field"))
 	}
 	if eprint.Datestamp != "" {
