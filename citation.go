@@ -661,12 +661,18 @@ func (cite *Citation) CrosswalkEPrint(cName string, cID string, citeUsingURL str
 	}
 
 	// map local groups from eprint_local_group table
+	//
+	// NOTE: A record that came from EPrints (a thesis) names its groups by
+	// name only. A record that came from RDM and was converted to an EPrint
+	// (see rdm2eprint.go) names a group by its id (the clgid) and usually has no
+	// name. Keep whichever is present, otherwise the group pages built from the
+	// citations lose every CaltechAUTHORS and CaltechDATA record.
 	for i := 0; i < eprint.LocalGroup.Length(); i++ {
 		group := eprint.LocalGroup.IndexOf(i)
-		if group != nil && group.Value != "" {
+		if group != nil && (group.ID != "" || group.Value != "") {
 			agent := new(CitationAgent)
+			agent.CLgid = group.ID
 			agent.Literal = group.Value
-			///NOTE: CLgid can't be mapped directly from EPrints as there is no group id field of any type.
 			cite.LocalGroup = append(cite.LocalGroup, agent)
 		}
 	}
