@@ -9,9 +9,9 @@ Project TODOS: <https://github.com/orgs/caltechlibrary/projects/3/views/5?filter
 Bugs
 ----
 
-- [ ] doi2rdm cannot crosswalk a CrossRef journal issue (e.g. 10.1111/jdv.v40.6, `type` "journal-issue"): `resource type "journal-issue" not mapped`. It has no title either. Decide whether to map it in `resource_types` or to skip such records on purpose (found in doi2rdm Part B Phase 2).
-- [ ] `CrosswalkCrossRefWork` calls api.ror.org (`lookupROR` in `ror.go`) for each funder whose DOI the publisher asserted, with no timeout and no cache across records, so crosswalking is a network operation and an offline test must drop the funders (found in doi2rdm Part B Phase 2).
-- [ ] ep3ds2citations, citations from CaltechDATA seem to be missing orcid even when present in the data.ds record.
+- [x] doi2rdm cannot crosswalk a CrossRef journal issue (e.g. 10.1111/jdv.v40.6, `type` "journal-issue"). Decided 2026-12-09: refused on purpose as a data error (exit 65) whose message names the DOI and the `resource_types` option that would map it (`crossref_unmapped_type_test.go`).
+- [x] `CrosswalkCrossRefWork` calls api.ror.org (`lookupROR` in `ror.go`) with no timeout: fixed 2026-12-09, 10 seconds per request (`ror_timeout_test.go`). Still no cache across records (one per record), so crosswalking remains a network operation and an offline test must drop the funders.
+- [x] ep3ds2citations, citations from CaltechDATA seem to be missing orcid: not reproducible 2026-12-09 (28 sampled data.ds records with ORCIDs all keep them in citations.ds); guard test `citation_orcid_test.go`. Reopen with a record id if it recurs.
 - [ ] eprint2rdm missing metadata attributes
 	- [x] journal related fields (e.g. journal:journal) in custom fields
 	- [ ] thesis related fields
@@ -21,7 +21,7 @@ Bugs
 	- [x] migrate resolver id (eprint.IDNumber) to metadata.identifiers
 	- [x] Map CaltechTHESIS custom fields, issue #44
 	- [x] Group transfer problem, see issue #42
-- [ ] eprint2rdm gets a thesis's degree date and publication date wrong (found 2026-11-19; caltechthesis design brief rulings 12 and 15). For a `date_type` of `degree` (13,248 of 13,250 CaltechTHESIS eprints) the main `date` is the degree date, mostly year-only. `eprint2rdm.go:933-953` defaults `publication_date` to the eprint `datestamp` (when the metadata was last corrected, not when it was first published), overrides it from `date` only when `date_type` is `published` or empty, and writes date type ids `pub_date` and the raw `date_type` (`degree`), which are not RDM stock date types and do not match the local `degree_date`. Fix the logic so a degree-type eprint's `publication_date` comes from `date`, never from `datestamp`, and the degree date is written as `degree_date` with its precision kept. The author's pointer is the Python code in `feeds_v1.6`. A read of it on 2026-11-19 found no degree-date derivation there, only truncation of `publication_date` (`make_people.py:567-569`) and degree-type display labels; `citation.go:544-547` is what sets a thesis's publication date from `date` for `degree`. Read the feeds code the author had in mind before changing anything, and write the test first. Related: irdmtools DR-0010 (a SQL mode that does this for CaltechTHESIS), caltechthesis DR-0002 and DR-0005.
+- [x] eprint2rdm gets a thesis's degree date and publication date wrong: fixed 2026-12-09 (`degreeDate` in `eprint2rdm.go`, `eprint2rdm_thesis_dates_test.go`): for a `degree`-type eprint `publication_date` comes from `date`, never `datestamp`, and the date is written as `degree_date` with its precision kept. Caltechthesis rulings 12 and 15.
 - [x] Local group items are including an empty "{}" as an entry when retrieved with ep3util (e.g. thesis repository, ep3util get_record 7320)
 - [x] progress.go is producing non-sensical estamates of the time remaining, need to review my math (this was a really bad SQL query on my part)
 - [x] rdmutil

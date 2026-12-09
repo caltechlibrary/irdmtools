@@ -645,7 +645,10 @@ func CrosswalkCrossRefWorkWarnings(cfg *Config, work *crossrefapi.Works, options
 	// .message.type -> .record.metadata.resource_type (via controlled vocabulary)
 	if value := getWorksResourceType(work); value != "" {
 		if err := SetResourceType(rec, value, options.ResourceTypes); err != nil {
-			return nil, nil, err
+			// A type with no mapping (a journal issue, for one, which is a
+			// container with no title of its own) is refused on purpose, as a
+			// data error naming the DOI and where a mapping would go.
+			return nil, nil, DataError(fmt.Errorf("%s: CrossRef type %q is not mapped to an RDM resource type, add it under resource_types in the options file to convert such records", getWorksDOI(work), value))
 		}
 	}
 	if value := getWorksDOI(work); value != "" {
