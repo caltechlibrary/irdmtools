@@ -1,4 +1,4 @@
-%doi2rdm-options_yaml(1) irdmtools user manual | version 0.2.1 8861f275
+%doi2rdm-options_yaml(1) irdmtools user manual | version 0.2.1 90bc5b46
 % R. S. Doiel and Tom Morrell
 % 2026-12-09
 
