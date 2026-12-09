@@ -159,6 +159,11 @@ type Citation struct {
 	// ThesisYear for thesis types, year degree granted
 	ThesisYear string `json:"thesis_year,omitempty" xml:"thesis_year,omitempty" yaml:"thesis_year,omitempty"`
 
+	// OptionMajor and OptionMinor are the option (major) and minor option of a
+	// thesis: the value of each EPrints item, or its id when it has no value.
+	OptionMajor []string `json:"option_major,omitempty" xml:"option_major,omitempty" yaml:"option_major,omitempty"`
+	OptionMinor []string `json:"option_minor,omitempty" xml:"option_minor,omitempty" yaml:"option_minor,omitempty"`
+
 	// Patent citation data
 	PatentApplication string `json:"patent_applicant,omitempty" xml:"patent_applicatant,omitempty" yaml:"patent_applicant,omitempty"`
 
@@ -626,6 +631,18 @@ func (cite *Citation) CrosswalkEPrint(cName string, cID string, citeUsingURL str
 		}
 	}
 
+	// map in the thesis options
+	for i := 0; i < eprint.OptionMajor.Length(); i++ {
+		if opt := optionText(eprint.OptionMajor.IndexOf(i)); opt != "" {
+			cite.OptionMajor = append(cite.OptionMajor, opt)
+		}
+	}
+	for i := 0; i < eprint.OptionMinor.Length(); i++ {
+		if opt := optionText(eprint.OptionMinor.IndexOf(i)); opt != "" {
+			cite.OptionMinor = append(cite.OptionMinor, opt)
+		}
+	}
+
 	// map in Thesis Adivors
 	if eprint.ThesisAdvisor.Length() > 0 {
 		for i := 0; i < eprint.ThesisAdvisor.Length(); i++ {
@@ -690,4 +707,16 @@ func (cite *Citation) CrosswalkEPrint(cName string, cID string, citeUsingURL str
 		}
 	}
 	return nil
+}
+
+// optionText is the text of a thesis option item: its value, or its id when
+// it has no value, or "" for an empty item.
+func optionText(item *eprinttools.Item) string {
+	if item == nil {
+		return ""
+	}
+	if item.Value != "" {
+		return item.Value
+	}
+	return item.ID
 }
