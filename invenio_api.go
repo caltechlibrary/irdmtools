@@ -607,26 +607,10 @@ func GetModifiedRecordIds(cfg *Config, start string, end string) ([]string, erro
 // getRecordFromPg will return all record ids found by querying Invenio RDM's Postgres
 // database.
 func getRecordFromPg(db *sql.DB, rdmID string, draft bool) (*simplified.Record, error) {
-	var (
-		err error
-	)
 	if db == nil {
 		return nil, fmt.Errorf("postgres connection is not open")
 	}
-	stmt := `SELECT id as record_id, jsonb_strip_nulls(jsonb_build_object(
-    'created', created::timestamp (0) with time zone, 
-    'updated', updated::timestamp (0) with time zone,
-    'is_published', json->'is_publshed',
-    'metadata', json->'metadata',
-    'access', json->'access',
-    'files', json->'files',
-    'parent', json->'parent',
-    'id', json->'id',
-    'custom_fields', json->'custom_fields',
-    'status', json->'status',
-    'revision_id', json->'revision_id',
-    'pids', json->'pids'
-)) as record
+	stmt := `SELECT id as record_id, ` + RecordProjectionSQL + ` as record
 FROM rdm_records_metadata
 WHERE json->>'id' = $1 LIMIT 1;`
 	if draft {
@@ -640,7 +624,7 @@ WHERE json->>'id' = $1 LIMIT 1;`
 	}
 	defer rows.Close()
 	var (
-		src []byte
+		src     []byte
 		rdmUUID string
 	)
 	for rows.Next() {
@@ -648,18 +632,11 @@ WHERE json->>'id' = $1 LIMIT 1;`
 			return nil, err
 		}
 	}
-	err = rows.Err()
-	if err != nil {
+	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-	rec := &simplified.Record{}
-	err = JSONUnmarshal(src, &rec)
-	if err != nil {
-		return nil, err
-	}
-	//fmt.Fprintf(os.Stderr, "DEBUG (rdmID) %q -> (uuid) %q\n", rdmID, uuid)
 
-	// Now we try to add Files.Entries to Record.
+	// Now we try to add the files to the record (see RecordFile).
 	//
 	// NOTE: We use the UUID to avoid a join with our rdm_recorrds_metadata table, this speeds up
 	// the query by a factor of three.
@@ -675,32 +652,15 @@ ORDER BY fo.key ASC`
 		return nil, err
 	}
 	defer entries.Close()
-	var (
-		isDefaultPreview bool
-		fName string
-	)
-	fileEntries := map[string]*simplified.Entry{}
+	var files []RecordFile
 	for entries.Next() {
-		if err := entries.Scan(&isDefaultPreview, &fName); err != nil {
+		var f RecordFile
+		if err := entries.Scan(&f.IsDefaultPreview, &f.Key); err != nil {
 			return nil, err
 		}
-		fileEntries[fName] = &simplified.Entry{
-			Key: fName,
-		}
-		if isDefaultPreview {
-			if rec.Files == nil {
-				rec.Files = &simplified.Files{}
-			}
-			rec.Files.DefaultPreview = fName
-		}
+		files = append(files, f)
 	}
-	if len(fileEntries) > 0 {
-		if rec.Files == nil {
-			rec.Files = &simplified.Files{}
-		}
-		rec.Files.Entries = fileEntries
-	}
-	return rec, err
+	return RecordFromProjection(src, files)
 }
 
 // getRecordVersionsFromPg will return all record versions by querying Invenio RDM's Postgres
