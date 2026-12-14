@@ -17,8 +17,8 @@ authors:
 
 
 repository-code: "https://github.com/caltechlibrary/irdmtools"
-version: 0.2.2
-date-released: 2026-12-09
+version: 0.2.3
+date-released: 2026-12-14
 
 license-url: "https://software.library.caltech.edu/irdmtools/LICENSE"
 keywords:

@@ -1,11 +1,11 @@
 #!/bin/sh
-# generated with CMTools 0.2.2 c6e2dd82
+# generated with CMTools 0.2.3 b45616a5
 
 #
 # Set the package name and version to install
 #
 PACKAGE="irdmtools"
-VERSION="0.2.2"
+VERSION="0.2.3"
 GIT_GROUP="caltechlibrary"
 RELEASE="https://github.com/$GIT_GROUP/$PACKAGE/releases/tag/v$VERSION"
 if [ "$PKG_VERSION" != "" ]; then

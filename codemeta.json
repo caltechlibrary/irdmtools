@@ -61,8 +61,8 @@
     }
   ],
   "dateCreated": "2022-10-27",
-  "dateModified": "2026-12-09",
-  "datePublished": "2026-12-09",
+  "dateModified": "2026-12-14",
+  "datePublished": "2026-12-14",
   "description": "Tools for working with institutional repositories and data management systems. Current implementation targets Invenio-RDM.",
   "funder": "Caltech Library",
   "keywords": [
@@ -102,10 +102,10 @@
     "MySQL >= 8",
     "SQLite >= 3.49"
   ],
-  "version": "0.2.2",
+  "version": "0.2.3",
   "developmentStatus": "active",
   "issueTracker": "https://github.com/caltechlibrary/irdmtools/issues",
-  "releaseNotes": "v0.2.2 adds the thesis options to a citation; no program, option or exit code changes, and no breaking change.\n\n- **A thesis citation carries its option and minor option.** `Citation` has two new fields, `option_major` and `option_minor` (JSON, XML and YAML), filled by `CrosswalkEPrint` from the eprint `option_major` and `option_minor` items: each item's value, or its id when it has no value. Both are omitted when empty. Collections of citations (`citations.ds`) produced by `ep3ds2citations` before this release lack the fields until re-run. feeds_v1.6 needs this for thesis listings.",
+  "releaseNotes": "v0.2.3 exports the RDM record projection for bulk readers and makes the RDM to EPrint file order stable; no program, option or exit code changes, and no breaking change.\n\n- **The RDM record projection is exported.** `RecordProjectionSQL`, `RecordFile` and `RecordFromProjection` let a caller select many records in one query and decode each into a `simplified.Record`; `GetRecord` is built on them and its output is unchanged (irdmtools DR-0012, feeds_v1.6 DR-0011).\n- **`CrosswalkRdmToEPrint` walks a record's files in sorted key order.** `related_objects` and, when no file is the default preview, `primary_object` were random from run to run. `authors.ds` and `data.ds` built before this release may differ for records with several files; citations (`citations.ds`) are not affected.",
   "copyrightYear": 2026,
   "copyrightHolder": "California Institute of Technology"
 }

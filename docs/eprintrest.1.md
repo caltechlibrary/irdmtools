@@ -1,6 +1,6 @@
-%eprintrest(1) irdmtools user manual | version 0.2.2 c6e2dd82
+%eprintrest(1) irdmtools user manual | version 0.2.3 b45616a5
 % R. S. Doiel and Tom Morrell
-% 2026-12-09
+% 2026-12-14
 
 # NAME
 
