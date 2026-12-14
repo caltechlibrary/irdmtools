@@ -41,6 +41,7 @@ import (
 	"io"
 	"log"
 	"os"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -430,7 +431,16 @@ func CrosswalkRdmToEPrint(cfg *Config, rec *simplified.Record, eprint *eprinttoo
 		// Finally we need to add our Related and Primary Objects
 		defaultPreview := rec.Files.DefaultPreview
 		if rec.Files.Entries != nil  {
-			for _, entry := range rec.Files.Entries {
+			// Walk the files in key order: the entries are a map, and its random order would otherwise
+			// show in the order of the related objects and in which file is primary when there is no
+			// default preview.
+			entryKeys := make([]string, 0, len(rec.Files.Entries))
+			for k := range rec.Files.Entries {
+				entryKeys = append(entryKeys, k)
+			}
+			sort.Strings(entryKeys)
+			for _, k := range entryKeys {
+				entry := rec.Files.Entries[k]
 				if defaultPreview == "" {
 					defaultPreview = entry.Key
 				}
