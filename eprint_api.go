@@ -228,21 +228,41 @@ func GetKeys(cfg *Config, timeout time.Duration, retryCount int) ([]int, error) 
 	return results, nil
 }
 
+// modifiedKeysSQL selects the eprints last modified between two days, inclusive. The three parts of
+// the date are compared as one value: comparing them one by one (year >= Y AND month >= M AND
+// day >= D) drops a record changed on the 5th of a month when the range begins on the 20th, and one
+// changed in January when it begins in December.
+const modifiedKeysSQL = `SELECT eprintid
+FROM eprint
+WHERE (lastmod_year, lastmod_month, lastmod_day) >= (?, ?, ?)
+  AND (lastmod_year, lastmod_month, lastmod_day) <= (?, ?, ?)
+ORDER BY lastmod_year DESC, lastmod_month DESC, lastmod_day DESC, eprintid DESC`
+
+// modifiedKeysArgs validates two YYYY-MM-DD days and returns the arguments of modifiedKeysSQL.
+func modifiedKeysArgs(start string, end string) ([]any, error) {
+	var args []any
+	for _, s := range []string{start, end} {
+		d, err := time.Parse("2006-01-02", s)
+		if err != nil {
+			return nil, err
+		}
+		y, m, day := d.Date()
+		args = append(args, y, int(m), day)
+	}
+	return args, nil
+}
+
 // GetModifiedKeys returns a list of eprint record ids from the EPrints MySQL database.
 // The REST API is just too slow to process.
 func GetModifiedKeys(cfg *Config, start string, end string) ([]int, error) {
 	if cfg.EPrintDbHost == "" || cfg.EPrintDbUser == "" || cfg.EPrintDbPassword == "" {
 		return nil, fmt.Errorf("database connection not defined")
 	}
-	_, err := time.Parse("2006-01-02", start)
+	args, err := modifiedKeysArgs(start, end)
 	if err != nil {
 		return nil, err
 	}
-	_, err = time.Parse("2006-01-02", end)
-	if err != nil {
-		return nil, err
-	}
-	var dsn string  
+	var dsn string
     if cfg.EPrintDbHost == "localhost" {
          dsn = fmt.Sprintf("%s:%s@/%s", cfg.EPrintDbUser, cfg.EPrintDbPassword, cfg.RepoID)
     } else {
@@ -253,19 +273,7 @@ func GetModifiedKeys(cfg *Config, start string, end string) ([]int, error) {
          return nil, err
     }
     defer db.Close()
-	stmt := `SELECT eprintid 
-FROM eprint
-WHERE (lastmod_year >= ? AND lastmod_month >= ? AND lastmod_day >= ?) AND
-      (lastmod_year <= ? AND lastmod_month <= ? AND lastmod_day <= ?)
-ORDER BY lastmod_year DESC, lastmod_month DESC, lastmod_day DESC;
-`
-	// Note we validated the format so we will have three elements if we split on "-"
-	p := strings.SplitN(start, "-", 3)
-	sYear, sMonth, sDay := p[0], p[1], p[2]
-	p = strings.SplitN(end, "-", 3)
-	eYear, eMonth, eDay :=  p[0], p[1], p[2]
-
-	rows, err := db.Query(stmt, sYear, sMonth, sDay, eYear, eMonth, eDay)
+	rows, err := db.Query(modifiedKeysSQL, args...)
 	if err != nil {
 		return nil, err
 	}
